@@ -1,0 +1,76 @@
+{
+ "id": "mirelle_dask",
+ "name": "Mirelle Dask",
+ "kit": "Warlock",
+ "concept": "Courier of secrets, bound to a fae lord",
+ "attributes": {
+  "Body": 2,
+  "Mind": 2,
+  "Soul": 4
+ },
+ "abilities": {
+  "Working": 2,
+  "Transmutation": 2,
+  "Deceit": 2,
+  "Resolve": 2,
+  "Persuasion": 1,
+  "Stealth": 1,
+  "Awareness": 1,
+  "Spellcraft": 1
+ },
+ "specialty": {
+  "ability": "Deceit",
+  "area": "bargains"
+ },
+ "reserve": 5,
+ "capacity": 1,
+ "access": 2,
+ "draw_attribute": "Soul",
+ "spells": [
+  "Nudge",
+  "Hush"
+ ],
+ "patron": {
+  "name": "A fae lord",
+  "domain": "bargains, glamour",
+  "favor": 1,
+  "gift": "Step: move between zones as a Quick action once per scene",
+  "pact_link": "A mark that itches when the patron is near",
+  "taboo": "Breaking one's word"
+ },
+ "weapons": [
+  "knife"
+ ],
+ "armor": 0,
+ "shield": 0,
+ "gear": [
+  "knife",
+  "worn coat"
+ ],
+ "background": {
+  "origin": "A bargain made in desperation",
+  "calling": "Courier of secrets",
+  "turning_point": "A missing sibling"
+ },
+ "beliefs": [
+  "I keep my word, even to those who do not deserve it.",
+  "My sibling is alive.",
+  "No power is free."
+ ],
+ "relationships": [
+  {
+   "who": "A missing sibling",
+   "rating": "Defining"
+  },
+  {
+   "who": "A smuggler friend",
+   "rating": "Minor"
+  },
+  {
+   "who": "A creditor",
+   "rating": "-1"
+  }
+ ],
+ "hook": "Any of the three hooks. The fae lord is interested in what sleeps in the ruin.",
+ "zone": "Close"
+}

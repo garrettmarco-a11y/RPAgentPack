@@ -1,0 +1,67 @@
+{
+ "id": "wren_tallow",
+ "name": "Wren Tallow",
+ "kit": "Scout",
+ "concept": "Border ranger",
+ "attributes": {
+  "Body": 3,
+  "Mind": 3,
+  "Soul": 2
+ },
+ "abilities": {
+  "Ranged": 3,
+  "Stealth": 2,
+  "Athletics": 2,
+  "Survival": 2,
+  "Awareness": 2,
+  "Resolve": 1
+ },
+ "specialty": {
+  "ability": "Survival",
+  "area": "tracking"
+ },
+ "reserve": 2,
+ "capacity": 1,
+ "access": 0,
+ "draw_attribute": null,
+ "spells": [],
+ "weapons": [
+  "bow",
+  "knife"
+ ],
+ "armor": "padded",
+ "shield": "none",
+ "gear": [
+  "bow",
+  "knife",
+  "padded armor",
+  "rope",
+  "tools"
+ ],
+ "background": {
+  "origin": "A border ranger's apprentice",
+  "calling": "Scout",
+  "turning_point": "Found a ruin nobody reported"
+ },
+ "beliefs": [
+  "Know the ground before you walk it.",
+  "I do not leave a trail I cannot explain.",
+  "The wilds owe no one anything."
+ ],
+ "relationships": [
+  {
+   "who": "A former mentor",
+   "rating": "Major"
+  },
+  {
+   "who": "A courier contact",
+   "rating": "Minor"
+  },
+  {
+   "who": "A rival scout",
+   "rating": "-1"
+  }
+ ],
+ "hook": "The Magi's request or the lord's need. Wren knows the ridge, and the scavengers who camp on it.",
+ "zone": "Close"
+}

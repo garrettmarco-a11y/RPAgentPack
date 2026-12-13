@@ -1,0 +1,364 @@
+{
+  "version": "rules-draft-0.25 / quick-start playtest draft 1",
+  "difficulty_names": {
+    "1": "Routine",
+    "2": "Standard",
+    "3": "Hard",
+    "4": "Extreme",
+    "5": "Heroic"
+  },
+  "outcomes": {
+    "clean_success": "Margin +1 or more. Extra successes buy Edges.",
+    "success_with_complication": "Margin 0. You do it, and something goes sideways.",
+    "near_miss": "Margin -1. Fail, or succeed at a cost agreed with the GM.",
+    "failure_with_consequence": "Margin -2 or worse. You do not do it, and the situation changes."
+  },
+  "weapon_ap": {
+    "Light": 2,
+    "Standard": 3,
+    "Heavy": 4
+  },
+  "weapons": {
+    "unarmed": {
+      "name": "unarmed",
+      "base": 1,
+      "kind": "Bruise",
+      "size": "Light",
+      "ability": "Brawl",
+      "range": "Close",
+      "piercing": 0,
+      "tags": []
+    },
+    "knife": {
+      "name": "knife",
+      "base": 1,
+      "kind": "Wound",
+      "size": "Light",
+      "ability": "Melee",
+      "range": "Close",
+      "piercing": 0,
+      "tags": [
+        "Concealable"
+      ]
+    },
+    "sword": {
+      "name": "sword",
+      "base": 2,
+      "kind": "Wound",
+      "size": "Standard",
+      "ability": "Melee",
+      "range": "Close",
+      "piercing": 0,
+      "tags": []
+    },
+    "axe": {
+      "name": "axe",
+      "base": 2,
+      "kind": "Wound",
+      "size": "Standard",
+      "ability": "Melee",
+      "range": "Close",
+      "piercing": 0,
+      "tags": []
+    },
+    "mace": {
+      "name": "mace",
+      "base": 2,
+      "kind": "Wound",
+      "size": "Standard",
+      "ability": "Melee",
+      "range": "Close",
+      "piercing": 0,
+      "tags": []
+    },
+    "spear": {
+      "name": "spear",
+      "base": 2,
+      "kind": "Wound",
+      "size": "Standard",
+      "ability": "Melee",
+      "range": "Close/Near",
+      "piercing": 0,
+      "tags": [
+        "Reach"
+      ]
+    },
+    "great_weapon": {
+      "name": "great weapon",
+      "base": 3,
+      "kind": "Wound",
+      "size": "Heavy",
+      "ability": "Melee",
+      "range": "Close",
+      "piercing": 0,
+      "tags": [
+        "Two-handed"
+      ]
+    },
+    "bow": {
+      "name": "bow",
+      "base": 2,
+      "kind": "Wound",
+      "size": "Standard",
+      "ability": "Ranged",
+      "range": "Near/Far",
+      "piercing": 0,
+      "tags": [
+        "Two-handed",
+        "Ammo"
+      ]
+    },
+    "crossbow": {
+      "name": "crossbow",
+      "base": 2,
+      "kind": "Wound",
+      "size": "Standard",
+      "ability": "Ranged",
+      "range": "Near/Far",
+      "piercing": 1,
+      "tags": [
+        "Reload"
+      ]
+    }
+  },
+  "armor": {
+    "none": 0,
+    "padded": 1,
+    "mail": 2,
+    "plate": 3
+  },
+  "shields": {
+    "none": 0,
+    "buckler": 1,
+    "shield": 1,
+    "tower": 2
+  },
+  "conditions": {
+    "Pinned": "Cannot leave its zone. Ends when broken free (Minor action, difficulty 2).",
+    "Off-balance": "-1 Defense (minimum 1). Ends at the end of its next turn.",
+    "Disarmed": "Drops a weapon or item. Picked up as a Quick action.",
+    "Shaken": "-1 die to all pools. Ends at end of scene, or spend a Willpower point.",
+    "Blinded": "-1 die to all pools, and no ranged attacks. Cleared as a Minor action, or end of scene.",
+    "Exposed": "Attacks against it lower the difficulty by 1. Ends at the end of its next turn.",
+    "Spent": "-1 die to all pools. Ends when a reserve point is regained.",
+    "Surprised": "Acts last in the first round, holds no AP, -1 Defense until it acts."
+  },
+  "condition_die_penalty": [
+    "Shaken",
+    "Blinded",
+    "Spent"
+  ],
+  "spells": {
+    "Spark": {
+      "level": 1,
+      "effect": "Heat flare at Near range. Marks 1 Wound, plus extra successes.",
+      "attack": true,
+      "kind": "Wound"
+    },
+    "Mend": {
+      "level": 1,
+      "effect": "Heals 1 Bruise or Wound on a target in your zone.",
+      "attack": false
+    },
+    "Aether Sight": {
+      "level": 1,
+      "effect": "See aether signatures until end of scene: +1 die to Sensing and Surveying.",
+      "attack": false
+    },
+    "Nudge": {
+      "level": 1,
+      "effect": "Push of force at Near range. Imposes Pinned, Off-balance, or Disarmed as a maneuver, using Soul + Spellcraft.",
+      "attack": false,
+      "maneuver": true
+    },
+    "Hush": {
+      "level": 1,
+      "effect": "Mutes sound in your zone: allies there gain +1 die to Stealth.",
+      "attack": false
+    },
+    "Kinetic Ward": {
+      "level": 2,
+      "effect": "One ally in your zone gains +1 Defense until end of scene or until broken (Hard test, or 3 harm).",
+      "attack": false
+    },
+    "Flare": {
+      "level": 2,
+      "effect": "Every target in one Near zone takes 1 Bruise and may be Blinded.",
+      "attack": true,
+      "kind": "Bruise",
+      "area": true
+    },
+    "Bind": {
+      "level": 2,
+      "effect": "Pins a target in its zone until it breaks free.",
+      "attack": false,
+      "maneuver": true
+    },
+    "Read the Static": {
+      "level": 2,
+      "effect": "Ask a dormant system one question. GM answers truthfully if the system knows.",
+      "attack": false
+    },
+    "Lightning Lash": {
+      "level": 3,
+      "effect": "Arc at Near or Far range. Marks 2 Severe harm.",
+      "attack": true,
+      "kind": "Severe",
+      "boxes": 2
+    },
+    "Greater Mend": {
+      "level": 3,
+      "effect": "Heals 3 boxes of harm on one target, or stabilizes a Dying character.",
+      "attack": false
+    },
+    "Short Step": {
+      "level": 3,
+      "effect": "You and one willing ally move up to two zones, ignoring Pinned.",
+      "attack": false
+    }
+  },
+  "tier_base": {
+    "T1 mook": {
+      "pool": 3,
+      "defense": 1,
+      "health": 3,
+      "ap": 3,
+      "attack_base": 2
+    },
+    "T1 veteran": {
+      "pool": 4,
+      "defense": 2,
+      "health": 6,
+      "ap": 3,
+      "attack_base": 2
+    },
+    "T2 veteran": {
+      "pool": 6,
+      "defense": 2,
+      "health": 7,
+      "ap": 3,
+      "attack_base": 2
+    },
+    "T3 master": {
+      "pool": 7,
+      "defense": 4,
+      "health": 9,
+      "ap": 5,
+      "attack_base": 3
+    },
+    "T3 boss": {
+      "pool": 9,
+      "defense": 5,
+      "health": 11,
+      "ap": 6,
+      "attack_base": 3
+    },
+    "T4": {
+      "pool": 10,
+      "defense": 6,
+      "health": 20,
+      "ap": 8,
+      "attack_base": 4
+    }
+  },
+  "roles": {
+    "Thug": {
+      "pool": 1,
+      "health": 1
+    },
+    "Soldier": {
+      "defense": 1,
+      "health": 1
+    },
+    "Skirmisher": {
+      "defense": 1,
+      "health": -1
+    },
+    "Caster": {
+      "health": -2
+    },
+    "Leader": {
+      "ap": 1
+    },
+    "Ambusher": {
+      "pool": 1,
+      "health": -1
+    },
+    "Brute": {
+      "health": 3,
+      "defense": -1,
+      "ap": -1,
+      "harm": 1
+    }
+  },
+  "scorpion": {
+    "threshold": {
+      "1": 1,
+      "2": 2,
+      "3": 3
+    },
+    "places": {
+      "physical": "Saturated or depleted ground.",
+      "entity": "Near a digital layer, a prison, a watched or haunted site.",
+      "relic": "Near a tomb, a ruin, or old hardware."
+    },
+    "tables": {
+      "physical": {
+        "1": "Flicker: no harm. Static, tingling, a nosebleed, electronics glitch.",
+        "2": "Strain: lose reserve, mark 1 Bruise.",
+        "3": "Backlash: mark 2 Wounds. An instrument or implant may lock out.",
+        "4": "Burnout: mark 1 Severe harm and take a Scar.",
+        "5": "Cascade: Dying or dead, and bystanders are harmed."
+      },
+      "entity": {
+        "1": "Notice: something logs the draw.",
+        "2": "Probe: a spirit or warden investigates, and something answers.",
+        "3": "Intrusion: a spirit or Yisha fragment piggybacks and offers a bargain.",
+        "4": "Hijack: a thoughtform seizes part of you, and enforcers arrive.",
+        "5": "Breach: a veil-breaking power responds, and the draw becomes a door."
+      },
+      "relic": {
+        "1": "Responsive: the device hums or lights up.",
+        "2": "Quirk: output is wrong, or it replays old voices.",
+        "3": "Fault: leaks aether, reroutes the draw, or tags and drains you.",
+        "4": "Defensive: automated defenses, lockouts, or the device binds to you.",
+        "5": "Awakening: the system fully wakes and reasserts control."
+      }
+    },
+    "tells": [
+      "Body (automatic on any trigger): static, hair rising, a nosebleed, a metallic taste. Tells the player something touched the draw, not what.",
+      "Aether Sense: Soul + Sensing at difficulty = tier. Success: know the table and timing. Clean success: flinch (Quick action or Willpower) to lower the tier by 1.",
+      "Instrument: rods, staves and phylaseins warm, hum, flicker or go dull. Marks a Relic or Entity scorpion. No roll.",
+      "Companion: an ally with Sensing or Awareness rolls at difficulty = tier. Success: they notice and warn.",
+      "Surveying: Mind + Sensing at difficulty 2 before drawing. Reveals stressed ground.",
+      "Delayed fuse: Entity scorpions may not show for hours or days."
+    ]
+  },
+  "draw_sizes": {
+    "1": {
+      "points": 2,
+      "difficulty": 1
+    },
+    "2": {
+      "points": 4,
+      "difficulty": 2
+    },
+    "3": {
+      "points": 6,
+      "difficulty": 3
+    }
+  },
+  "types": {
+    "Construct": {
+      "defense": 1,
+      "health": 4,
+      "ap": -1
+    },
+    "Ghost": {
+      "pool": 1
+    },
+    "Demon": {
+      "pool": 1
+    }
+  }
+}

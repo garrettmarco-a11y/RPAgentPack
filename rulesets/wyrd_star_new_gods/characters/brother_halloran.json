@@ -1,0 +1,76 @@
+{
+ "id": "brother_halloran",
+ "name": "Brother Halloran",
+ "kit": "Cleric",
+ "concept": "Shrine-keeper of Banren, god of knowledge",
+ "attributes": {
+  "Body": 2,
+  "Mind": 3,
+  "Soul": 3
+ },
+ "abilities": {
+  "Rites": 2,
+  "Spellcraft": 2,
+  "Lore": 2,
+  "Persuasion": 2,
+  "Resolve": 2,
+  "Transmutation": 1,
+  "Medicine": 1
+ },
+ "specialty": {
+  "ability": "Lore",
+  "area": "archives"
+ },
+ "reserve": 4,
+ "capacity": 1,
+ "access": 2,
+ "draw_attribute": "Soul",
+ "spells": [
+  "Mend",
+  "Read the Static"
+ ],
+ "patron": {
+  "name": "Banren",
+  "domain": "knowledge, study, writing",
+  "favor": 1,
+  "gift": "+1 die to Lore",
+  "tenet": "Knowledge belongs to those who seek it",
+  "taboo": "Destroying knowledge"
+ },
+ "weapons": [
+  "unarmed"
+ ],
+ "armor": 0,
+ "shield": 0,
+ "gear": [
+  "token of the patron",
+  "small archive",
+  "robes"
+ ],
+ "background": {
+  "origin": "A student who took holy orders",
+  "calling": "Keeper of a roadside archive",
+  "turning_point": "A pilgrimage"
+ },
+ "beliefs": [
+  "Knowledge belongs to those who seek it (Tenet).",
+  "Healing is a duty, not a favor.",
+  "A promise made to the dead is the heaviest."
+ ],
+ "relationships": [
+  {
+   "who": "The archive's old keeper",
+   "rating": "Major"
+  },
+  {
+   "who": "A pilgrim companion",
+   "rating": "Minor"
+  },
+  {
+   "who": "A rival order",
+   "rating": "-1"
+  }
+ ],
+ "hook": "The church's rumor: Banren's shrine has heard that something old sleeps in the ruin.",
+ "zone": "Close"
+}

@@ -1,0 +1,315 @@
+{
+ "id": "quiet_vault",
+ "title": "The Quiet Vault",
+ "gm_only": true,
+ "tier": 1,
+ "rules_reference": "Rules Draft v0.25 / Quick Start playtest draft 1",
+ "party_size": "3-5",
+ "sessions": "2-3",
+ "default_party": [
+  "tobin_vale",
+  "kesa_orin",
+  "garrick_stone",
+  "wren_tallow"
+ ],
+ "optional_party": [
+  "brother_halloran",
+  "mirelle_dask"
+ ],
+ "zones": [
+  "Ridge approach",
+  "The gate",
+  "The cistern hall",
+  "The relay hall",
+  "The vault"
+ ],
+ "clocks": [
+  {
+   "id": "collapse",
+   "size": 4,
+   "fills_when": "heavy attacks or big draws shake the ruin",
+   "full": "closes the way back"
+  },
+  {
+   "id": "disable",
+   "size": 4,
+   "scene": 2,
+   "fills_when": "Mind + Lore, Technology, or dead-language command words at difficulty 2"
+  },
+  {
+   "id": "tether",
+   "size": 4,
+   "scene": 4,
+   "fills_when": "harm in the layer, the body disturbed, or the GM calls for it"
+  },
+  {
+   "id": "rite",
+   "size": 4,
+   "scene": 6,
+   "fills_when": "Soul + Rites to reseal the wards; Grand-scale to destroy the splinter"
+  }
+ ],
+ "attention": {
+  "start": 0,
+  "max": 6,
+  "veil_hunter_at": 3
+ },
+ "foes": {
+  "scavengers": {
+   "id": "scavengers",
+   "name": "Scavenger crew",
+   "template": "T1 mook",
+   "roles": [
+    "Thug"
+   ],
+   "group": true,
+   "zone": "Ridge approach",
+   "abilities": [
+    "Acts as one unit. Desperate villagers."
+   ]
+  },
+  "guardian": {
+   "id": "guardian",
+   "name": "Damaged guardian automaton",
+   "template": "T1 veteran",
+   "type": "Construct",
+   "zone": "The gate",
+   "abilities": [
+    "Sentinel: free attack on anyone entering or leaving its zone"
+   ],
+   "weapons": [
+    {
+     "name": "slam",
+     "base": 2,
+     "kind": "Wound",
+     "size": "Standard",
+     "ability": "attack",
+     "notes": "Standard (3 AP): only usable by Sentinel as a free attack, because the guardian has 2 AP"
+    },
+    {
+     "name": "swat",
+     "base": 1,
+     "kind": "Wound",
+     "size": "Light",
+     "ability": "attack",
+     "notes": "Light (2 AP): its normal action on its own turn"
+    }
+   ]
+  },
+  "rival": {
+   "id": "rival",
+   "name": "Corvin Ashe, rival hedge caster",
+   "template": "T1 veteran",
+   "roles": [
+    "Caster"
+   ],
+   "zone": "The relay hall",
+   "spells": [
+    "Flare"
+   ],
+   "abilities": [
+    "Charged rod: a level 2 spell, reserve 3"
+   ]
+  },
+  "rival_crew": {
+   "id": "rival_crew",
+   "name": "Rival's hired crew",
+   "template": "T1 mook",
+   "roles": [
+    "Thug"
+   ],
+   "group": true,
+   "zone": "The relay hall",
+   "abilities": [
+    "Acts as one unit"
+   ]
+  },
+  "echo": {
+   "id": "echo",
+   "name": "Echo of an engineer",
+   "template": "T1 mook",
+   "type": "Ghost",
+   "zone": "The relay hall",
+   "abilities": [
+    "Memory drain. Uses Coherence (its Health) in a layer"
+   ]
+  },
+  "splinter": {
+   "id": "splinter",
+   "name": "Yisha splinter",
+   "template": "T1 mook",
+   "type": "Demon",
+   "roles": [
+    "Thug"
+   ],
+   "zone": "The vault",
+   "abilities": [
+    "Hunger",
+    "Adaptive: +1 die in a hostile environment; the GM can turn one Law against it"
+   ]
+  },
+  "veil_hunter": {
+   "id": "veil_hunter",
+   "name": "Veil hunter",
+   "template": "T2 veteran",
+   "roles": [
+    "Skirmisher",
+    "Leader"
+   ],
+   "zone": "Ridge approach",
+   "abilities": [
+    "Command"
+   ]
+  }
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "name": "The ridge",
+   "goal_suggestion": "Reach the ruin's entrance.",
+   "foes": [
+    "scavengers"
+   ],
+   "clocks": [],
+   "scorpion": null,
+   "tests": [
+    "R-AMB-1",
+    "R-AMB-2",
+    "R-ROLL-5",
+    "R-SCENE-1"
+   ],
+   "notes": "Scavengers are desperate villagers. A fight strains a Belief or Relationship; a deal earns Standing. Loud violence: Attention +1."
+  },
+  {
+   "id": "s2",
+   "name": "The gate",
+   "goal_suggestion": "Get past the guardian.",
+   "foes": [
+    "guardian"
+   ],
+   "clocks": [
+    "disable",
+    "collapse"
+   ],
+   "scorpion": null,
+   "tests": [
+    "R-SCENE-5",
+    "R-EXCH-2",
+    "R-AP-1",
+    "R-MAN-1",
+    "R-ROLL-7",
+    "R-SCENE-6"
+   ],
+   "notes": "Disable clock 4: Mind + Lore, Technology, or command words at difficulty 2. Heavy attacks fill Collapse."
+  },
+  {
+   "id": "s3",
+   "name": "The cistern hall",
+   "goal_suggestion": "Cross the flooded hall to the relay hall.",
+   "foes": [],
+   "clocks": [
+    "collapse"
+   ],
+   "scorpion": {
+    "place": "relic",
+    "circle": 1,
+    "examples": {
+     "1": "Responsive: the door hums",
+     "2": "Quirk: it replays an old voice",
+     "3": "Fault: leaks aether and reroutes the draw"
+    }
+   },
+   "tests": [
+    "R-AE-10",
+    "R-SCORP-1",
+    "R-SCORP-2",
+    "R-SCORP-3",
+    "R-SCORP-5",
+    "R-SCORP-6",
+    "R-AE-2",
+    "R-AE-8"
+   ],
+   "notes": "Surveying (Mind + Sensing, difficulty 2) reveals stressed ground. A character with Ancillian blood feels the water answering."
+  },
+  {
+   "id": "s4",
+   "name": "The relay",
+   "goal_suggestion": "Learn what the relay holds.",
+   "foes": [
+    "echo"
+   ],
+   "clocks": [
+    "tether"
+   ],
+   "scorpion": {
+    "place": "entity",
+    "circle": 1,
+    "layer_modifier": "Circle +1, tier +1, difficulty -1"
+   },
+   "tests": [
+    "R-DIG-1",
+    "R-DIG-2",
+    "R-DIG-3",
+    "R-DIG-4",
+    "R-DIG-5",
+    "R-DIG-6"
+   ],
+   "notes": "Relay Echo, Fidelity 2 (Shifting). Law: names have power (+2 dice against what a name names). The Echo holds a map of the vault and the story of the cell."
+  },
+  {
+   "id": "s5",
+   "name": "The rival",
+   "goal_suggestion": "Deal with the rival hedge caster and their crew.",
+   "foes": [
+    "rival",
+    "rival_crew"
+   ],
+   "optional_foes": [
+    "veil_hunter"
+   ],
+   "clocks": [],
+   "scorpion": null,
+   "tests": [
+    "R-AMB-1",
+    "R-AMB-2",
+    "R-MAN-2",
+    "R-ROLL-7",
+    "R-AE-2"
+   ],
+   "notes": "If the party scouted they can ambush at the relay hall door. If not, the rival ambushes their bodies during the Dive. Veil hunter if Attention reaches 3."
+  },
+  {
+   "id": "s6",
+   "name": "The vault",
+   "goal_suggestion": "Decide what to do with the sealed cell.",
+   "foes": [
+    "splinter"
+   ],
+   "clocks": [
+    "rite"
+   ],
+   "scorpion": {
+    "place": "entity",
+    "circle": 2,
+    "examples": {}
+   },
+   "tests": [
+    "R-PAT-1",
+    "R-PAT-2",
+    "R-PAT-3",
+    "R-SCORP-4",
+    "R-REW-4"
+   ],
+   "notes": "Choices: free it (Favor 1 bargain, Attention +2), destroy it (Rite clock under pressure, Standing with the Magi), reseal it (Rite clock 4), take the cache and leave."
+  }
+ ],
+ "rewards": {
+  "boons": "2-4 for the session",
+  "discoveries": [
+   "Ancillian bracer (rating 1 relic, +1 die to Sensing)",
+   "A protocol (Circle 1 spell for a caster)",
+   "Damaged EM rifle (rating 2 relic, needs repair)"
+  ],
+  "influence": "Standing with the Magi or the local lord, or Favor with the Yisha"
+ }
+}

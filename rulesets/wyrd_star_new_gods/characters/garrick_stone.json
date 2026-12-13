@@ -1,0 +1,67 @@
+{
+ "id": "garrick_stone",
+ "name": "Garrick Stone",
+ "kit": "Soldier",
+ "concept": "Militia veteran",
+ "attributes": {
+  "Body": 4,
+  "Mind": 2,
+  "Soul": 2
+ },
+ "abilities": {
+  "Melee": 3,
+  "Athletics": 2,
+  "Awareness": 2,
+  "Resolve": 2,
+  "Ranged": 1,
+  "Survival": 1,
+  "Command": 1
+ },
+ "specialty": {
+  "ability": "Melee",
+  "area": "swords"
+ },
+ "reserve": 2,
+ "capacity": 1,
+ "access": 0,
+ "draw_attribute": null,
+ "spells": [],
+ "weapons": [
+  "sword",
+  "knife"
+ ],
+ "armor": "padded",
+ "shield": "shield",
+ "gear": [
+  "sword",
+  "shield",
+  "padded armor",
+  "knife"
+ ],
+ "background": {
+  "origin": "A militia sergeant's child",
+  "calling": "Soldier",
+  "turning_point": "Held a line that broke"
+ },
+ "beliefs": [
+  "Nobody gets left behind.",
+  "Orders are not the same as right.",
+  "I owe the town that raised me."
+ ],
+ "relationships": [
+  {
+   "who": "A guard captain",
+   "rating": "Major"
+  },
+  {
+   "who": "A fellow soldier",
+   "rating": "Minor"
+  },
+  {
+   "who": "A village healer",
+   "rating": "Minor"
+  }
+ ],
+ "hook": "The lord's need: the lord wants the ruin secured, and Garrick is sent with the survey.",
+ "zone": "Close"
+}

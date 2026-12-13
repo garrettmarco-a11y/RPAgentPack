@@ -1,0 +1,70 @@
+{
+ "id": "tobin_vale",
+ "name": "Tobin Vale",
+ "kit": "Wizard",
+ "concept": "Magi-trained scholar, academy dropout and archivist",
+ "attributes": {
+  "Body": 2,
+  "Mind": 4,
+  "Soul": 2
+ },
+ "abilities": {
+  "Spellcraft": 3,
+  "Lore": 2,
+  "Languages": 2,
+  "Transmutation": 1,
+  "Working": 1,
+  "Awareness": 1,
+  "Investigation": 1,
+  "Resolve": 1
+ },
+ "specialty": {
+  "ability": "Lore",
+  "area": "the Ancillians"
+ },
+ "reserve": 4,
+ "capacity": 1,
+ "access": 2,
+ "draw_attribute": "Mind",
+ "spells": [
+  "Aether Sight",
+  "Kinetic Ward"
+ ],
+ "instrument": "A wand holds Kinetic Ward: it runs once per scene without spending reserve.",
+ "weapons": [
+  "unarmed"
+ ],
+ "armor": 0,
+ "shield": 0,
+ "gear": [
+  "wand",
+  "notebook of dead-language command words",
+  "padded clothing"
+ ],
+ "background": {
+  "origin": "Academy dropout",
+  "calling": "Archivist",
+  "turning_point": "Saw something in a sealed vault"
+ },
+ "beliefs": [
+  "Knowledge should not be locked away.",
+  "The Magi do not know what they guard.",
+  "I will not bring harm to my friends."
+ ],
+ "relationships": [
+  {
+   "who": "A former teacher",
+   "rating": "Major"
+  },
+  {
+   "who": "An academy rival",
+   "rating": "Minor"
+  },
+  {
+   "who": "A friend in the archives",
+   "rating": "Minor"
+  }
+ ],
+ "hook": "The Magi's request: a stretched journeyman asks Tobin to survey the ruin.",
+ "zone": "Close"
+}

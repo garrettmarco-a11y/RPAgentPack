@@ -1,0 +1,64 @@
+{
+ "id": "kesa_orin",
+ "name": "Kesa Orin",
+ "kit": "Sorcerer",
+ "concept": "Roadside fixer from a nanite-line family",
+ "attributes": {
+  "Body": 3,
+  "Mind": 2,
+  "Soul": 3
+ },
+ "abilities": {
+  "Working": 3,
+  "Transmutation": 2,
+  "Sensing": 2,
+  "Resolve": 2,
+  "Athletics": 1,
+  "Awareness": 1,
+  "Stealth": 1
+ },
+ "specialty": {
+  "ability": "Working",
+  "area": "heat and light"
+ },
+ "reserve": 6,
+ "capacity": 2,
+ "access": 0,
+ "draw_attribute": "Body",
+ "spells": [],
+ "weapons": [
+  "unarmed"
+ ],
+ "armor": 0,
+ "shield": 0,
+ "gear": [
+  "charm of old composite",
+  "traveling clothes"
+ ],
+ "background": {
+  "origin": "A family with strange gifts",
+  "calling": "Roadside fixer",
+  "turning_point": "A first draw that went wrong"
+ },
+ "beliefs": [
+  "Control is all that stands between me and what I could do.",
+  "My family's gift is not a curse.",
+  "Strangers deserve a chance."
+ ],
+ "relationships": [
+  {
+   "who": "A sibling who fears the gift",
+   "rating": "Major"
+  },
+  {
+   "who": "A traveler friend",
+   "rating": "Minor"
+  },
+  {
+   "who": "A village that drove the family out",
+   "rating": "-1"
+  }
+ ],
+ "hook": "The lord's need: the tremors cracked the cistern, and the water seems to answer Kesa.",
+ "zone": "Close"
+}

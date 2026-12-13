@@ -1,0 +1,1087 @@
+[
+  {
+    "name": "session_new",
+    "description": "Start a new session, loading pregenerated characters by id and building foes from template specs. Call once at the start of a campaign or a test run. If a session already exists, its files (state, event ledger, last-known-good backup, and sealed ledger) are ARCHIVED into previous_N/ folders. They are never overwritten or deleted. Advancements recorded for the given campaign are applied: Abilities, and optionally Access and spells_added (advancements_applied in the result; an unknown spell or a bad Access refuses the call and nothing changes); a session without a campaign id loads the pregens unchanged. GM ONLY option: party_from_sealed_choice takes the roll_id of a sealed_choice made in the current session (for example 'qv3-init-party') and uses its chosen option as the party: pregen ids or unique parts of them joined by '+' ('garrick+halloran+mirelle+wren'). The sealed ledger is verified first; the result and the new session's first ledger event record the roll_id, the sealed entry's hash and the archive folder it moved to. Not with party; refused in player role.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "seed": {
+          "type": "integer",
+          "description": "RNG seed. Same seed plus same calls gives the same dice. Omit it to draw a random seed from the OS (reported in the result as seed and seed_source)."
+        },
+        "party": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Character ids: tobin_vale, kesa_orin, brother_halloran, mirelle_dask, garrick_stone, wren_tallow."
+        },
+        "party_from_sealed_choice": {
+          "type": "string",
+          "description": "GM ONLY. roll_id of a sealed_choice in the current session whose chosen option is the party (pregen ids or unique name parts joined by '+'). Use instead of party."
+        },
+        "foes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "description": "Foe spec: {id, name, template ('T1 mook','T1 veteran','T2 veteran','T3 master','T3 boss','T4'), roles[] (Thug, Soldier, Skirmisher, Caster, Leader, Ambusher, Brute), type (Construct, Ghost, Demon), magical, size (Large/Huge), group (true for mook groups), zone, spells[], abilities[], overrides{pool,defense,health,ap}}"
+          }
+        },
+        "enforce_ap": {
+          "type": "boolean"
+        },
+        "carry_over": {
+          "type": "boolean",
+          "description": "Default true: apply the carry-over file's entries for this session's campaign (requires campaign)."
+        },
+        "campaign": {
+          "type": "string",
+          "description": "Campaign id. Advancements recorded under this id in character_advancement.json are applied; without it, the pregenerated sheets load unchanged. advance records into the session's campaign."
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "name": "session_state",
+    "description": "Show the current state: round, scene, initiative order, every combatant's Health track (- empty, B Bruise, W Wound, S Severe), AP, reserve, Willpower, conditions, clocks, Attention. Call this at the start of every turn so you never rely on memory.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "who": {
+          "type": "string"
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "name": "scene_set",
+    "description": "Set the scene name and goal and reset the round counter and AP. The PLAYERS set the goal; the GM has the final say on changing or ending the scene. Ends any running exchange and lapses all banked Aid (RUL-32).",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "goal": {
+          "type": "string"
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "name": "place",
+    "description": "Move a combatant to a zone (Close, Near, Far, Away, or a named zone).",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "who": {
+          "type": "string",
+          "description": "Combatant id or name (for example garrick_stone or 'Garrick')."
+        },
+        "zone": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "who",
+        "zone"
+      ]
+    }
+  },
+  {
+    "name": "roll",
+    "description": "Roll a raw pool against a difficulty. Use for rolls that do not belong to a tracked combatant. Returns dice, successes, margin, outcome, edges, and Snag.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "pool": {
+          "type": "integer"
+        },
+        "difficulty": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "label": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "pool",
+        "difficulty"
+      ]
+    }
+  },
+  {
+    "name": "check",
+    "description": "A skill check for a combatant: Attribute + Ability against a difficulty. Applies wound and condition penalties and any banked bonus dice (Aid, Willpower) automatically. The event ledger records the Attribute and Ability rolled (engine 0.27), for marks_report.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "who": {
+          "type": "string",
+          "description": "Combatant id or name (for example garrick_stone or 'Garrick')."
+        },
+        "attribute": {
+          "type": "string",
+          "enum": [
+            "Body",
+            "Mind",
+            "Soul"
+          ]
+        },
+        "ability": {
+          "type": "string"
+        },
+        "difficulty": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "specialty": {
+          "type": "boolean",
+          "description": "True if the character's specialty clearly applies (+1 die)."
+        },
+        "extra_dice": {
+          "type": "integer"
+        },
+        "label": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "who",
+        "attribute",
+        "ability",
+        "difficulty"
+      ]
+    }
+  },
+  {
+    "name": "odds",
+    "description": "Exact odds, read-only (no dice rolled). pool + difficulty: one roll's outcome breakdown and Snag chance. pool alone: every difficulty 1-5 in one call. pool_a + pool_b: a contest (RUL-31): side a's p_win and p_lose, p_tie_defender_wins (a tie goes to the defender), each side's chance to prevail, and each side's Snag chance. Use it to calibrate a difficulty or check a contest before calling for the roll. The same numbers are tabulated in ODDS_TABLE.md.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "pool": {
+          "type": "integer",
+          "description": "Dice in the pool (one-roll odds)."
+        },
+        "difficulty": {
+          "type": "integer",
+          "description": "Difficulty 1-5. Omit to get every difficulty 1-5 for the pool."
+        },
+        "pool_a": {
+          "type": "integer",
+          "description": "Contest: side a's pool."
+        },
+        "pool_b": {
+          "type": "integer",
+          "description": "Contest: side b's pool."
+        },
+        "defender": {
+          "type": "string",
+          "enum": [
+            "a",
+            "b"
+          ],
+          "description": "Contest: the side resisting the change, who wins ties (default b)."
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "name": "initiative",
+    "description": "Start an exchange: roll initiative for every combatant still in the fight (Mind + Awareness; foes use their pool). Surprised combatants go last. Sets the round to 1 when starting. AP is spent only while an initiative order is active (RUL-28). Returns the order.",
+    "input_schema": {
+      "type": "object",
+      "properties": {},
+      "required": []
+    }
+  },
+  {
+    "name": "momentum",
+    "description": "After a round, move a combatant up one place (clean success) or down one (took harm, or failure with a consequence) in the initiative order.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "who": {
+          "type": "string",
+          "description": "Combatant id or name (for example garrick_stone or 'Garrick')."
+        },
+        "direction": {
+          "type": "string",
+          "enum": [
+            "up",
+            "down"
+          ]
+        }
+      },
+      "required": [
+        "who",
+        "direction"
+      ]
+    }
+  },
+  {
+    "name": "next_round",
+    "description": "Advance to the next round: restores AP, clears braces and expired conditions, and returns the three-round reminder from round 3.",
+    "input_schema": {
+      "type": "object",
+      "properties": {},
+      "required": []
+    }
+  },
+  {
+    "name": "attack",
+    "description": "A weapon attack. Costs AP by weapon size (Light 2, Standard 3, Heavy 4). Rolls vs the target's Defense (with shield, brace, conditions, extra attackers) and applies harm and armor automatically. The event ledger records the Attribute and Ability rolled, for marks_report.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "attacker": {
+          "type": "string",
+          "description": "Combatant id or name (for example garrick_stone or 'Garrick')."
+        },
+        "target": {
+          "type": "string",
+          "description": "Combatant id or name (for example garrick_stone or 'Garrick')."
+        },
+        "weapon": {
+          "type": "string",
+          "description": "Weapon name, for example sword, knife, bow. Foes use 'attack'."
+        },
+        "position": {
+          "type": "integer",
+          "description": "+1 if the attacker has Position, -1 if the target has Position."
+        },
+        "extra_dice": {
+          "type": "integer"
+        },
+        "specialty": {
+          "type": "boolean"
+        },
+        "edges_spent": {
+          "type": "object",
+          "description": "Optional split of extra successes: {harm: n, ignore_armor: n}."
+        },
+        "free": {
+          "type": "boolean",
+          "description": "True for an ability that grants a free attack (for example the guardian's Sentinel). Skips the AP cost."
+        }
+      },
+      "required": [
+        "attacker",
+        "target"
+      ]
+    }
+  },
+  {
+    "name": "maneuver",
+    "description": "A maneuver (Minor 2 AP or Major 3 AP) against a target's Defense. On success the named Condition is applied (Pinned, Off-balance, Disarmed, Shaken, Blinded, Exposed) or the actor gains Position. The event ledger records the Attribute and Ability rolled, for marks_report.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "actor": {
+          "type": "string",
+          "description": "Combatant id or name (for example garrick_stone or 'Garrick')."
+        },
+        "target": {
+          "type": "string",
+          "description": "Combatant id or name (for example garrick_stone or 'Garrick')."
+        },
+        "attribute": {
+          "type": "string"
+        },
+        "ability": {
+          "type": "string"
+        },
+        "size": {
+          "type": "string",
+          "enum": [
+            "minor",
+            "major"
+          ]
+        },
+        "condition": {
+          "type": "string"
+        },
+        "position": {
+          "type": "integer"
+        },
+        "extra_dice": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "actor",
+        "target"
+      ]
+    }
+  },
+  {
+    "name": "condition",
+    "description": "Add or clear a Condition on a combatant.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "who": {
+          "type": "string",
+          "description": "Combatant id or name (for example garrick_stone or 'Garrick')."
+        },
+        "name": {
+          "type": "string"
+        },
+        "op": {
+          "type": "string",
+          "enum": [
+            "add",
+            "clear"
+          ]
+        }
+      },
+      "required": [
+        "who",
+        "name"
+      ]
+    }
+  },
+  {
+    "name": "brace",
+    "description": "Brace as a Quick action (1 AP): +1 difficulty to hit the character until their next turn.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "who": {
+          "type": "string",
+          "description": "Combatant id or name (for example garrick_stone or 'Garrick')."
+        }
+      },
+      "required": [
+        "who"
+      ]
+    }
+  },
+  {
+    "name": "aid",
+    "description": "Aid an ally: during an exchange the helper spends a Minor action (2 AP); outside an exchange Aid costs no AP (RUL-28). The ally gets +1 die on their next roll, up to +3. Banked Aid lapses at the end of the exchange, or at the end of the scene if banked outside one (RUL-32). Engine 0.28: if the +3 cap drops the die, the result says so (cap_dropped), and so does the ally's next roll (pool_breakdown.cap_dropped).",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "helper": {
+          "type": "string",
+          "description": "Combatant id or name (for example garrick_stone or 'Garrick')."
+        },
+        "ally": {
+          "type": "string",
+          "description": "Combatant id or name (for example garrick_stone or 'Garrick')."
+        }
+      },
+      "required": [
+        "helper",
+        "ally"
+      ]
+    }
+  },
+  {
+    "name": "apply_harm",
+    "description": "Apply harm directly (for example a failed Scorpion die, a hazard, or a near-miss cost). Kinds: Bruise, Wound, Severe. Armor reduces boxes by one kind unless you pass armor=0.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "target": {
+          "type": "string",
+          "description": "Combatant id or name (for example garrick_stone or 'Garrick')."
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "Bruise",
+            "Wound",
+            "Severe"
+          ]
+        },
+        "boxes": {
+          "type": "integer"
+        },
+        "armor": {
+          "type": "integer"
+        },
+        "piercing": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "target",
+        "kind",
+        "boxes"
+      ]
+    }
+  },
+  {
+    "name": "heal",
+    "description": "Heal boxes of harm (Wounds first, then Bruises; Severe only if allow_severe).",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "target": {
+          "type": "string",
+          "description": "Combatant id or name (for example garrick_stone or 'Garrick')."
+        },
+        "boxes": {
+          "type": "integer"
+        },
+        "allow_severe": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "target",
+        "boxes"
+      ]
+    }
+  },
+  {
+    "name": "cast",
+    "description": "Cast a known spell, or an improvised working (kind='working' with level and optional harm_kind). Spends reserve (spell = level, working = level+1) and AP (levels 1-2 Minor, level 3 Major). Rolls Mind+Spellcraft for spells and Soul+Working for workings. Attack spells roll vs Defense; area effects and non-attack effects roll vs the spell difficulty. Applies harm and healing automatically. The event ledger records the Attribute and Ability rolled (engine 0.27), for marks_report. Engine 0.28: a working takes an optional difficulty, used for the roll and recorded for marks_report.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "caster": {
+          "type": "string",
+          "description": "Combatant id or name (for example garrick_stone or 'Garrick')."
+        },
+        "spell": {
+          "type": "string",
+          "description": "Spark, Mend, Aether Sight, Nudge, Hush, Kinetic Ward, Flare, Bind, Read the Static, Lightning Lash, Greater Mend, Short Step"
+        },
+        "target": {
+          "type": "string",
+          "description": "Combatant id or name (for example garrick_stone or 'Garrick')."
+        },
+        "level": {
+          "type": "integer"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "spell",
+            "working"
+          ]
+        },
+        "harm_kind": {
+          "type": "string",
+          "enum": [
+            "Bruise",
+            "Wound",
+            "Severe"
+          ]
+        },
+        "harm_boxes": {
+          "type": "integer"
+        },
+        "extra_dice": {
+          "type": "integer"
+        },
+        "specialty": {
+          "type": "boolean"
+        },
+        "difficulty": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5,
+          "description": "kind='working' only (engine 0.28): the difficulty the GM set for this working. Default: the level's working difficulty. Used for the roll and recorded for marks_report. Not for an attack working rolled against a target's Defense."
+        }
+      },
+      "required": [
+        "caster"
+      ]
+    }
+  },
+  {
+    "name": "draw",
+    "description": "Draw aether from the environment (size 1/2/3 = 2/4/6 points at difficulty 1/2/3). Free draws are risky, so the engine rolls the Scorpion die, RECORDS IT IMMEDIATELY in the sealed ledger, and returns a GM-ONLY 'scorpion' block. A sealed roll is hidden from the characters, never from the user: the user can read it at any time in memory/gm_only/SEALED_ROLLS.md. Narrate it through the fiction and the tells; do not show it to characters or player-role agents before the ruleset's reveal point. Pass a unique roll_id.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "who": {
+          "type": "string",
+          "description": "Combatant id or name (for example garrick_stone or 'Garrick')."
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3
+        },
+        "circle": {
+          "type": "integer",
+          "description": "Circle of the effect (1 = levels 1-3)."
+        },
+        "place": {
+          "type": "string",
+          "enum": [
+            "physical",
+            "entity",
+            "relic"
+          ],
+          "description": "Which scorpion table the environment points to."
+        },
+        "risky": {
+          "type": "boolean"
+        },
+        "pushed": {
+          "type": "boolean"
+        },
+        "willpower_spent": {
+          "type": "integer"
+        },
+        "roll_id": {
+          "type": "string",
+          "description": "A unique id for this sealed roll (for example 's3-door-draw-1'). Reusing an id is refused: sealed rolls cannot be rerolled. Always pass one."
+        }
+      },
+      "required": [
+        "who",
+        "size"
+      ]
+    }
+  },
+  {
+    "name": "scorpion",
+    "description": "GM ONLY. Roll the Scorpion die directly (for example for a faulty instrument or a stressed place). Recorded immediately in the sealed ledger, hidden from characters but never from the user. Triggers on 1 (Circle 1), 1-2 (Circle 2), 1-3 (Circle 3). Pass a unique roll_id; it cannot be rerolled.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "circle": {
+          "type": "integer"
+        },
+        "place": {
+          "type": "string",
+          "enum": [
+            "physical",
+            "entity",
+            "relic"
+          ]
+        },
+        "main_failed": {
+          "type": "boolean"
+        },
+        "pushed": {
+          "type": "boolean"
+        },
+        "willpower_spent": {
+          "type": "integer"
+        },
+        "working_rating": {
+          "type": "integer"
+        },
+        "roll_id": {
+          "type": "string",
+          "description": "A unique id for this sealed roll (for example 's3-door-draw-1'). Reusing an id is refused: sealed rolls cannot be rerolled. Always pass one."
+        }
+      },
+      "required": [
+        "circle",
+        "place"
+      ]
+    }
+  },
+  {
+    "name": "reserve",
+    "description": "Change a character's reserve: spend, commit (at most half the max), release, gain, rest (full refill minus committed), calm_scene (+1 per Capacity dot). Reaching 0 uncommitted reserve applies Spent (-1 die).",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "who": {
+          "type": "string",
+          "description": "Combatant id or name (for example garrick_stone or 'Garrick')."
+        },
+        "op": {
+          "type": "string",
+          "enum": [
+            "spend",
+            "commit",
+            "release",
+            "gain",
+            "rest",
+            "calm_scene"
+          ]
+        },
+        "amount": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "who",
+        "op"
+      ]
+    }
+  },
+  {
+    "name": "willpower",
+    "description": "Spend 1 Willpower: effect 'dice' (+2 dice on the next roll), 'ignore_wounds' (ignore wound penalties this round), or 'reduce_complication' (narrative).",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "who": {
+          "type": "string",
+          "description": "Combatant id or name (for example garrick_stone or 'Garrick')."
+        },
+        "effect": {
+          "type": "string",
+          "enum": [
+            "dice",
+            "ignore_wounds",
+            "reduce_complication"
+          ]
+        }
+      },
+      "required": [
+        "who",
+        "effect"
+      ]
+    }
+  },
+  {
+    "name": "willpower_regain",
+    "description": "Regain Willpower (1 for rest or relaxation, 1 for a scene where a Belief is reinforced).",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "who": {
+          "type": "string",
+          "description": "Combatant id or name (for example garrick_stone or 'Garrick')."
+        },
+        "amount": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "who"
+      ]
+    }
+  },
+  {
+    "name": "clock",
+    "description": "Create, advance, fill, or check a clock. 'advance' fills by roll outcome: clean success 1 + edges, success with complication 1, near miss 1 at a cost, failure 0.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "op": {
+          "type": "string",
+          "enum": [
+            "create",
+            "advance",
+            "fill",
+            "status"
+          ]
+        },
+        "size": {
+          "type": "integer"
+        },
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "clean_success",
+            "success_with_complication",
+            "near_miss",
+            "failure_with_consequence"
+          ]
+        },
+        "edges": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id"
+      ]
+    }
+  },
+  {
+    "name": "attention",
+    "description": "Adjust the optional Attention track (0 to 6).",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "delta": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "delta"
+      ]
+    }
+  },
+  {
+    "name": "note",
+    "description": "Log a playtest note: a rules ambiguity, a confusing moment, a balance observation, or a good moment. kind: note, issue, balance, fun. A note is not a mechanical event: it never makes the snapshots stale and needs no re-export.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "note",
+            "issue",
+            "balance",
+            "fun"
+          ]
+        }
+      },
+      "required": [
+        "text"
+      ]
+    }
+  },
+  {
+    "name": "mechanics_export",
+    "description": "Regenerate the Markdown snapshots (memory/mechanical_state/*.md and memory/gm_only/FOES_STATE.md, SEALED_ROLLS.md) from the authoritative engine state, write each atomically, read each back, and verify. Returns ok:false with saved:false if ANY step fails: then the memory is NOT updated and you must say so. Call at the end of every scene and at session close.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "out_root": {
+          "type": "string",
+          "description": "Project root to write under. Defaults to the detected project root."
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "name": "verify_state",
+    "description": "Read-only integrity check: does the state file match the event ledger, are both hash-chained ledgers intact, does a last-known-good backup exist, and are the Markdown snapshots current (regenerated and compared)? Call at initialization, before and after a scene, and whenever something looks wrong. If it reports a problem, STOP mechanical progression and tell the user. It also reports since_last_export: ledger events after the last export, split into mechanical and non-mechanical (notes), and whether a re-export is needed.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "out_root": {
+          "type": "string"
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "name": "sealed_inspect",
+    "description": "GM tool. Read the sealed ledger (all entries, or one by sequence number or roll_id): the Scorpion die results and whether each has been disclosed to the characters. The user can read the same record at any time.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "ref": {
+          "type": "string",
+          "description": "Sequence number or roll_id. Omit for all."
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "name": "sealed_disclose",
+    "description": "GM tool. Record that a sealed result has been disclosed to the characters (in the fiction), and how. Append-only: the original roll is never changed.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "ref": {
+          "type": "string"
+        },
+        "how": {
+          "type": "string",
+          "description": "How the characters learned it (for example 'the door's hum became a voice at the end of Scene 3')."
+        },
+        "to": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "ref",
+        "how"
+      ]
+    }
+  },
+  {
+    "name": "recover_state",
+    "description": "USER-APPROVED RECOVERY ONLY. Restore the last known-good state after the state file is missing, corrupt, or inconsistent with its ledger. The set-aside state is preserved, and the recovery is recorded in the ledger. You MUST pass the user's explicit approval (quote their words). Never call this on your own initiative. Never rebuild state from Markdown snapshots.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": [
+            "restore_last_good"
+          ]
+        },
+        "user_approval": {
+          "type": "string",
+          "description": "The user's words approving this recovery."
+        },
+        "reason": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "user_approval"
+      ]
+    }
+  },
+  {
+    "name": "end_exchange",
+    "description": "End the running exchange: clears the initiative order, resets the round to 0, restores AP, and lapses Aid banked during the exchange (RUL-32). Afterwards actions cost no AP until the next initiative (RUL-28).",
+    "input_schema": {
+      "type": "object",
+      "properties": {},
+      "required": []
+    }
+  },
+  {
+    "name": "contest",
+    "description": "A contested roll (RUL-31): both sides roll and compare successes. Returns both pools and dice, the winner, the margin (the winner's Edges) and a tie flag; a tie goes to the defender, the side resisting the change. A party character needs attribute and ability; a tracked foe uses its pool; pass a_pool/b_pool for an untracked NPC (a is then just a label). Banked bonus dice and penalties apply to tracked sides. Costs no AP. One ledger event. The event ledger records the Attribute and Ability rolled (engine 0.27), for marks_report.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "a": {
+          "type": "string",
+          "description": "Side A: combatant id or name, or a label for an untracked NPC with a_pool."
+        },
+        "b": {
+          "type": "string",
+          "description": "Side B: combatant id or name, or a label for an untracked NPC with b_pool."
+        },
+        "a_attribute": {
+          "type": "string",
+          "enum": [
+            "Body",
+            "Mind",
+            "Soul"
+          ]
+        },
+        "a_ability": {
+          "type": "string"
+        },
+        "b_attribute": {
+          "type": "string",
+          "enum": [
+            "Body",
+            "Mind",
+            "Soul"
+          ]
+        },
+        "b_ability": {
+          "type": "string"
+        },
+        "a_pool": {
+          "type": "integer",
+          "description": "Raw pool for an untracked side A."
+        },
+        "b_pool": {
+          "type": "integer",
+          "description": "Raw pool for an untracked side B."
+        },
+        "a_extra_dice": {
+          "type": "integer"
+        },
+        "b_extra_dice": {
+          "type": "integer"
+        },
+        "a_specialty": {
+          "type": "boolean"
+        },
+        "b_specialty": {
+          "type": "boolean"
+        },
+        "defender": {
+          "type": "string",
+          "enum": [
+            "a",
+            "b"
+          ],
+          "description": "The side resisting the change (wins ties). Default b."
+        },
+        "label": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "a",
+        "b"
+      ]
+    }
+  },
+  {
+    "name": "advance",
+    "description": "Set a party character's Ability rating (advancement, or a GM correction). Logged to the event ledger. If the session was started with a campaign id, also records the change in the carry-over file under that campaign, so the next session_new for that campaign starts with it. Recomputes Defense and Willpower max.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "who": {
+          "type": "string",
+          "description": "Combatant id or name (for example garrick_stone or 'Garrick')."
+        },
+        "ability": {
+          "type": "string"
+        },
+        "rating": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "reason": {
+          "type": "string",
+          "description": "Why (for example 'S01 advancement, GM approved'). Required."
+        },
+        "persist": {
+          "type": "boolean",
+          "description": "Default true: also write the carry-over file (only for a session with a campaign id)."
+        }
+      },
+      "required": [
+        "who",
+        "ability",
+        "rating",
+        "reason"
+      ]
+    }
+  },
+  {
+    "name": "clear_bonus",
+    "description": "GM correction: clear every banked bonus die (Aid and Willpower) on a combatant. Needs a reason, which is logged.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "who": {
+          "type": "string",
+          "description": "Combatant id or name (for example garrick_stone or 'Garrick')."
+        },
+        "reason": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "who",
+        "reason"
+      ]
+    }
+  },
+  {
+    "name": "add_combatant",
+    "description": "GM ONLY. Add a foe or NPC to the running session from a template spec (the same format as session_new foes; spec.side may label it, for example 'npc'). Joins the end of the initiative order if an exchange is running. The spec is not copied into the shared log or ledger (id, name and a hash only); its stats appear in the GM-only foe snapshot.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "spec": {
+          "type": "object",
+          "description": "Foe spec: {id, name, template, roles[], type, magical, size, group, zone, side, spells[], abilities[], weapons[], overrides{}}"
+        }
+      },
+      "required": [
+        "spec"
+      ]
+    }
+  },
+  {
+    "name": "sealed_choice",
+    "description": "GM ONLY. Choose one of several options with the engine RNG (for example a scenario variant at session init). The choice is recorded only in the sealed ledger (memory/gm_only/), hidden from characters but never from the user; the player-readable ROLL_LEDGER shows only '(a sealed choice was made)'. Pass a unique roll_id; it cannot be rerolled.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "roll_id": {
+          "type": "string",
+          "description": "A unique id for this sealed choice (for example 'qv2-init-variant-a'). Reusing an id is refused."
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 2,
+          "description": "Two or more distinct option labels."
+        },
+        "weights": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "description": "Optional whole-number weights, one per option. Default: equal."
+        }
+      },
+      "required": [
+        "roll_id",
+        "options"
+      ]
+    }
+  },
+  {
+    "name": "belief_call",
+    "description": "RUL-39: once per play session (RUL-50), a player may call each of their character's Beliefs for +1 die on a roll where the character acts on it. Banks +1 die for that character's next roll. A second call of the same Belief in the same play session is refused. Only Relationships give more than one die. Marking the Belief (R-CHAR-8) and Willpower regain are separate and unchanged. Ask the player before calling it for them. Engine 0.28: calls reset, and unused banked Belief dice lapse, at session_break (RUL-50, RUL-51).",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "who": {
+          "type": "string",
+          "description": "The party character."
+        },
+        "belief": {
+          "type": "string",
+          "description": "The Belief: its text, a unique part of it, or its number (1-3)."
+        }
+      },
+      "required": [
+        "who",
+        "belief"
+      ]
+    }
+  },
+  {
+    "name": "session_break",
+    "description": "GM-only (engine 0.28; RUL-50, RUL-51): mark a play-session boundary inside one engine session, for example before rolling Quiet Vault v3's Session 2 agendas. Resets every character's Belief calls and clears banked Belief dice that went unused. Other bonuses still banked (Aid, Willpower) are listed in the result and the event ledger, not cleared. One ledger event.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string",
+          "description": "Optional label for the boundary, for example 'Session 2 init'."
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "name": "marks_report",
+    "description": "Read-only advancement report (R-REW-3). Lists every challenging test in this engine session's event ledger, per character and Ability, with its difficulty and its mark: Success or Failure. A near miss marks a Failure (RUL-29). In a contest, the opponent's successes are the difficulty, and 0 successes give no mark (RUL-40). Tallies count marks at the current rating and show whether an Ability qualifies to rise (RUL-30 for rating 0). It awards nothing: the table confirms, then uses advance. Rolls made before engine 0.27 carry no Ability data and are only counted.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "who": {
+          "type": "string",
+          "description": "Optional: one character. Omit for the whole party."
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "name": "scene_checkpoint",
+    "description": "The scene-end checkpoint in one call: mechanics_export (regenerate, save, read back and verify every snapshot), then verify_state (state vs ledger, both hash chains, last-good backup, snapshot freshness). Returns checkpoint_ok. If it is false, or the call fails, STOP mechanical progression and tell the user. Notes added after a checkpoint do not make the snapshots stale (they are not mechanical events), so record the mechanical-events count, not the ledger count.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "out_root": {
+          "type": "string",
+          "description": "Project root to write under. Defaults to the detected project root."
+        }
+      },
+      "required": []
+    }
+  }
+]

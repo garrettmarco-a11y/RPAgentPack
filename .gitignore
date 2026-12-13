@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.pyc
+
+# Written by tools/setup_pack.py for each machine
+.mcp.json
+.mcp.json.bak
+
+# Personal Claude Code settings
+.claude/settings.local.json
+
+# A game in progress (fresh copies live in templates/)
+memory/mechanical_state/
+memory/gm_only/*
+!memory/gm_only/README.md
+saves/
+
+# Engine state when run outside a project
+rulesets/wyrd_star_new_gods/state/*
+!rulesets/wyrd_star_new_gods/state/.gitkeep
+
+# Tester feedback files
+FEEDBACK_*.md

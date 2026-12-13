@@ -1,6 +1,6 @@
 # Tester Feedback
 
-Fill in one copy per play session (or one for setup problems), save it as `FEEDBACK_<date>.md`, and send it to **[CONTACT]**.
+Fill in one copy per play session (or one for setup problems), save it as `FEEDBACK_<date>.md`, and send it to **garrett.marco@gmail.com**.
 
 Short answers are fine. Skip what doesn't apply. **Never paste sealed roll results, or anything from GM-only files.** If something spoiled the game for you, describe what kind of thing it was, not the spoiler itself.
 
